@@ -50,6 +50,14 @@ export function demoResponse(path: string, method: string): any {
   if (p === "/api/chat/send") {
     return { message: { id: `d${Date.now()}`, role: "user", text: "", ts: now(), status: "sent" }, queued: false };
   }
+  if (p === "/api/chat/api-config") {
+    return {
+      ok: true,
+      config: { mode: "auto", provider: "anthropic", base_url: "", model: "", max_tokens: 2048, temperature: 0.7, api_key_configured: false },
+      models: [],
+    };
+  }
+  if (p === "/api/chat/api-config/fetch-models") return { ok: true, models: [], count: 0 };
   if (p.startsWith("/api/chat")) return { ok: true, messages: [] };
 
   // rooms
@@ -63,6 +71,7 @@ export function demoResponse(path: string, method: string): any {
   // terminal
   if (p.startsWith("/api/terminal/capture")) return { output: DEMO_TERMINAL, session: "demo" };
   if (p.startsWith("/api/terminal/blocks")) return { session: "demo", source: "none", offset: 0, blocks: [] };
+  if (p === "/api/terminal/sessions") return { sessions: [] };
   if (p.startsWith("/api/terminal")) return { ok: true };
 
   // audit（监督室壳）
@@ -72,8 +81,23 @@ export function demoResponse(path: string, method: string): any {
 
   // context / usage 装饰
   if (p.includes("context") || p.includes("usage")) {
-    return { pct: 42, tokens: 84000, budget: 200000, bars: [12, 30, 18, 44, 25, 60, 38], calls: 7, cache_hit_rate: 0.87, avg_latency_ms: 1200, summary: [] };
+    return {
+      pct: 42, tokens: 84000, budget: 200000, bars: [12, 30, 18, 44, 25, 60, 38], calls: 7, cache_hit_rate: 0.87, avg_latency_ms: 1200, summary: [],
+      // ContextUsage shape（诊断面板 contextRow 会读）
+      threshold_band: "ok", estimated_tokens: 84000, ratio: 0.42, jsonl_size_bytes: 0, turn_count: 0, measured_at: now(), token_budget: 200000,
+    };
   }
+
+  // 设置页 / 诊断面板会读具体字段的端点：必须给全形状。
+  // 之前这些路径统一落到 { ok: true } 空壳，settings 里 devices.length /
+  // companions.length 读到 undefined 直接报错白屏。
+  if (p === "/api/bark/status") return { ok: true, registered: false, count: 0, devices: [] };
+  if (p === "/api/push/status") return { ok: true, enabled: false, count: 0 };
+  if (p === "/api/companions/status") return { ok: true, checked_at: now(), companions: [] };
+  if (p === "/api/control-events") return { ok: true, events: [], count: 0 };
+  if (p === "/api/claudemd") return { content: "", size: 0, modified_at: null };
+  if (p === "/api/claudemd/history") return { history: [] };
+  if (p === "/api/timezone") return { ok: true, timezone: "Europe/London", utc_offset: "+00:00", local_time: now() };
 
   // health / misc
   if (p.includes("health") || p.includes("status")) return { ok: true, demo: true };
@@ -84,6 +108,7 @@ export function demoResponse(path: string, method: string): any {
     messages: [], items: [], rows: [], list: [], notices: [], events: [], memories: [], days: [], summary: [],
     crew: [], providers: [], rooms: [], blocks: [], bars: [], devices: [], companions: [], archives: [], history: [],
     sessions: [], features: {}, flags: {}, config: { enabled: false }, status: {},
+    count: 0, registered: false, enabled: false,
     timezone: "UTC", label: "", server_time: now(),
   };
   // Proxy 兜底：未知字段一律给空数组——.map/.length/链式访问全都安全；
