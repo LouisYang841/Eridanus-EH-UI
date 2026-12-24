@@ -15,8 +15,8 @@ export type PushSupport =
   | { supported: false; reason: string }
   | { supported: true; permission: NotificationPermission };
 
-const SERVICE_WORKER_URL = "/app/sw.js";
-const SERVICE_WORKER_SCOPE = "/app/";
+const SERVICE_WORKER_URL = "/Eridanus-EH-UI/sw.js";
+const SERVICE_WORKER_SCOPE = "/Eridanus-EH-UI/";
 const VISIBILITY_HEARTBEAT_MS = 2000;
 let visibilityInitialized = false;
 

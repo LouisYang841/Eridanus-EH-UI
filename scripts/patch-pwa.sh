@@ -18,8 +18,8 @@ import json
 from pathlib import Path
 manifest_path = Path("$DIST/manifest.webmanifest")
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-manifest["id"] = "/eh-demo/"
-manifest["start_url"] = f"/eh-demo/?v=$BUILD_VERSION"
+manifest["id"] = "/Eridanus-EH-UI/"
+manifest["start_url"] = f"/Eridanus-EH-UI/?v=$BUILD_VERSION"
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 PY
 
@@ -39,14 +39,14 @@ if 'name="viewport"' in html:
 else:
     html = html.replace("<head>", "<head>\n    " + viewport, 1)
 
-inject_head = """    <link rel="manifest" href="/eh-demo/manifest.webmanifest?v=$BUILD_VERSION" />
+inject_head = """    <link rel="manifest" href="/Eridanus-EH-UI/manifest.webmanifest?v=$BUILD_VERSION" />
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Event Horizon" />
-    <link rel="apple-touch-icon" href="/eh-demo/icons/icon-180.png?v=2" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/eh-demo/icons/icon-192.png?v=2" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/eh-demo/icons/icon-512.png?v=2" />
+    <link rel="apple-touch-icon" href="/Eridanus-EH-UI/icons/icon-180.png?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/Eridanus-EH-UI/icons/icon-192.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/Eridanus-EH-UI/icons/icon-512.png?v=2" />
 """
 
 if "manifest.webmanifest" not in html:
@@ -76,7 +76,7 @@ inject_body = """    <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
           navigator.serviceWorker
-            .register("/eh-demo/sw.js?v=$BUILD_VERSION", { scope: "/eh-demo/" })
+            .register("/Eridanus-EH-UI/sw.js?v=$BUILD_VERSION", { scope: "/Eridanus-EH-UI/" })
             .catch(function (err) { console.warn("SW register failed:", err); });
         });
       }

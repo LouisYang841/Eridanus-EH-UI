@@ -37,7 +37,7 @@
       }
     },
     "experiments": {
-      "baseUrl": "/eh-demo"
+      "baseUrl": "/Eridanus-EH-UI"
     },
     "plugins": [
       "expo-router",

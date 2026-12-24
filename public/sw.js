@@ -16,7 +16,7 @@ async function hasVisibleAppClient() {
     includeUncontrolled: true,
   });
   return all.some((client) => {
-    const inApp = client.url && new URL(client.url).pathname.startsWith("/app");
+    const inApp = client.url && new URL(client.url).pathname.startsWith("/Eridanus-EH-UI");
     return inApp && (client.visibilityState === "visible" || client.focused);
   }) || (appVisible &&
     lastVisibleAt > lastHiddenAt &&
@@ -47,10 +47,10 @@ self.addEventListener("fetch", (event) => {
   const isAppShell =
     url.origin === self.location.origin &&
     (url.pathname === "/app" ||
-      url.pathname === "/eh-demo/" ||
-      url.pathname === "/eh-demo/index.html" ||
-      url.pathname === "/eh-demo/manifest.webmanifest" ||
-      url.pathname === "/eh-demo/sw.js");
+      url.pathname === "/Eridanus-EH-UI/" ||
+      url.pathname === "/Eridanus-EH-UI/index.html" ||
+      url.pathname === "/Eridanus-EH-UI/manifest.webmanifest" ||
+      url.pathname === "/Eridanus-EH-UI/sw.js");
 
   if (isAppShell) {
     event.respondWith(fetch(event.request, { cache: "no-store" }));
@@ -78,10 +78,10 @@ self.addEventListener("push", (event) => {
   const title = data.title || "小伊";
   const options = {
     body: data.body || "",
-    icon: "/eh-demo/icons/icon-192.png",
-    badge: "/eh-demo/icons/icon-192.png",
+    icon: "/Eridanus-EH-UI/icons/icon-192.png",
+    badge: "/Eridanus-EH-UI/icons/icon-192.png",
     tag: data.tag || "chat",
-    data: { url: data.url || "/eh-demo/" },
+    data: { url: data.url || "/Eridanus-EH-UI/" },
   };
   event.waitUntil(
     (async () => {
@@ -94,7 +94,7 @@ self.addEventListener("push", (event) => {
 // When user taps the notification, focus the app (or open it).
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/eh-demo/";
+  const url = (event.notification.data && event.notification.data.url) || "/Eridanus-EH-UI/";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({
