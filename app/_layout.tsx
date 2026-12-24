@@ -94,7 +94,7 @@ export default function RootLayout() {
   useInstallWebKeyboardDataset();
   const { load } = useConnection();
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Zpix: require("../assets/fonts/Zpix.ttf"),
     Silkscreen: require("../assets/fonts/Silkscreen-Regular.ttf"),
     SilkscreenBold: require("../assets/fonts/Silkscreen-Bold.ttf"),
@@ -147,10 +147,10 @@ export default function RootLayout() {
       const style = document.createElement("style");
       style.id = "eri-root-css";
       style.textContent = [
-        "@font-face { font-family: 'Silkscreen'; src: url('/Silkscreen-Regular.ttf') format('truetype'); font-weight: normal; }",
-        "@font-face { font-family: 'Silkscreen'; src: url('/Silkscreen-Bold.ttf') format('truetype'); font-weight: bold; }",
-        "@font-face { font-family: 'SilkscreenBold'; src: url('/Silkscreen-Bold.ttf') format('truetype'); }",
-        "@font-face { font-family: 'Zpix'; src: url('/Zpix.ttf') format('truetype'); }",
+        // NOTE: no @font-face here — useFonts() above already injects the correct
+        // rules (hashed asset URLs under baseUrl). Hardcoded root URLs like
+        // '/Zpix.ttf' 404 on subpath hosting and override those rules, which
+        // makes useFonts() never resolve and leaves the app stuck on a black screen.
         "* { scrollbar-width: none; -ms-overflow-style: none; }",
         "*::-webkit-scrollbar { display: none; }",
         "html[data-keyboard-open='1'] [data-keyboard-heavy='1'] * { animation-play-state: paused !important; }",
@@ -159,7 +159,17 @@ export default function RootLayout() {
     }
   }, [theme.bg]);
 
-  const appReady = ready && !!fontsLoaded;
+  // Fonts are ~34MB in total; on slow mobile networks useFonts() can time out
+  // (12s) and never flip to loaded. Never block the app on fonts forever:
+  // render with fallback fonts after a grace period, the browser swaps in the
+  // real ones as soon as they finish downloading.
+  const [fontGraceElapsed, setFontGraceElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setFontGraceElapsed(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+
+  const appReady = ready && (!!fontsLoaded || !!fontError || fontGraceElapsed);
   const handleWelcomeDone = useCallback(() => setWelcomeDone(true), []);
 
   return (
